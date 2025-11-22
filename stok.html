@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Stok Bahan Ajar</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+        body { font-family: Arial, sans-serif; background:#f4f7fa; margin:0; padding:20px; }
+        h1 { font-size:24px; margin-bottom:20px; }
+        .card { background:#fff; padding:20px; border-radius:12px; box-shadow:0 4px 10px rgba(0,0,0,0.08); margin-bottom:20px; }
+        .filters { display:flex; gap:15px; flex-wrap:wrap; }
+        select, input { padding:8px 12px; border-radius:8px; border:1px solid #ccc; }
+        button { padding:10px 16px; border:none; background:#2b67f6; color:#fff; border-radius:8px; cursor:pointer; }
+        button.reset { background:#888; }
+        table { width:100%; border-collapse:collapse; margin-top:20px; }
+        th, td { padding:12px; border-bottom:1px solid #eee; text-align:left; }
+        th { background:#f0f3f7; }
+        .badge { padding:6px 10px; border-radius:6px; font-size:12px; color:#fff; }
+        .aman { background:#2ecc71; }
+        .menipis { background:#e67e22; }
+        .kosong { background:#e74c3c; }
+        .modal { position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); display:flex; justify-content:center; align-items:center; }
+        .modal-content { background:#fff; padding:20px; border-radius:12px; width:400px; }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/vue@2"></script>
+    </head>
+<body>
+  <body>
+  <!-- 🔙 TOMBOL BACK -->
+  <a href="index.html" 
+     style="display:inline-block; margin-bottom:15px; 
+            background:#555; color:white; padding:8px 14px; 
+            border-radius:8px; text-decoration:none;">
+    ← Kembali
+  </a>
+
+  <div id="app">
+
+  <div id="app">
+
+    <h1>📚 Stok Bahan Ajar UT</h1>
+
+    <!-- FILTER PANEL -->
+    <div class="card">
+      <h3>Filter & Sorting</h3>
+      <div class="filters">
+        <select v-model="filterUpbjj">
+          <option value="">Pilih UT-Daerah</option>
+          <option v-for="u in upbjjList">{{u}}</option>
+        </select>
+
+        <select v-model="filterKategori" v-if="filterUpbjj">
+          <option value="">Pilih Kategori</option>
+          <option v-for="k in kategoriList">{{k}}</option>
+        </select>
+
+        <select v-model="sortBy">
+          <option value="">Sort Berdasarkan</option>
+          <option value="judul">Judul</option>
+          <option value="qty">Stok</option>
+          <option value="harga">Harga</option>
+        </select>
+
+        <label><input type="checkbox" v-model="filterWarning"> Stok < Safety</label>
+        <label><input type="checkbox" v-model="filterKosong"> Stok = 0</label>
+
+        <button class="reset" @click="resetFilter">Reset</button>
+      </div>
+    </div>
+
+    <!-- TABLE -->
+    <div class="card">
+      <table>
+        <thead>
+          <tr>
+            <th>Kode</th>
+            <th>Judul</th>
+            <th>Kategori</th>
+            <th>UT-Daerah</th>
+            <th>Lokasi Rak</th>
+            <th>Qty</th>
+            <th>Safety</th>
+            <th>Status</th>
+            <th>Catatan</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr v-for="s in hasilFilter">
+            <td>{{s.kode}}</td>
+            <td>{{s.judul}}</td>
+            <td>{{s.kategori}}</td>
+            <td>{{s.upbjj}}</td>
+            <td>{{s.lokasiRak}}</td>
+            <td>{{s.qty}}</td>
+            <td>{{s.safety}}</td>
+            <td>
+              <span :class="['badge', statusClass(s)]">{{statusText(s)}}</span>
+            </td>
+            <td v-html="s.catatanHTML"></td>
+            <td><button @click="editData(s)">Edit</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- BUTTON TAMBAH -->
+    <button @click="showAdd=true">+ Tambah Data</button>
+
+    <!-- MODAL TAMBAH / EDIT -->
+    <div class="modal" v-if="showAdd || showEdit">
+      <div class="modal-content">
+        <h3>{{ showEdit ? 'Edit Stok' : 'Tambah Stok Baru' }}</h3>
+        <label>Kode</label>
+        <input v-model="form.kode" />
+        <label>Judul</label>
+        <input v-model="form.judul" />
+        <label>Kategori</label>
+        <select v-model="form.kategori">
+          <option v-for="k in kategoriList">{{k}}</option>
+        </select>
+        <label>UT-Daerah</label>
+        <select v-model="form.upbjj">
+          <option v-for="u in upbjjList">{{u}}</option>
+        </select>
+        <label>Qty</label>
+        <input type="number" v-model.number="form.qty">
+        <label>Safety</label>
+        <input type="number" v-model.number="form.safety">
+
+        <br><br>
+        <button @click="simpan">Simpan</button>
+        <button class="reset" @click="tutup">Batal</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    new Vue({
+      el: '#app',
+      data: {
+        upbjjList: ["Jakarta","Surabaya","Makassar","Padang","Denpasar"],
+        kategoriList: ["MK Wajib","MK Pilihan","Praktikum","Problem-Based"],
+        stok: [
+          { kode:"EKMA4116",judul:"Pengantar Manajemen",kategori:"MK Wajib",upbjj:"Jakarta",lokasiRak:"R1-A3",harga:65000,qty:28,safety:20,catatanHTML:"<em>Edisi 2024, cetak ulang</em>" },
+          { kode:"EKMA4115",judul:"Pengantar Akuntansi",kategori:"MK Wajib",upbjj:"Jakarta",lokasiRak:"R1-A4",harga:60000,qty:7,safety:15,catatanHTML:"<strong>Cover baru</strong>" },
+          { kode:"BIOL4201",judul:"Biologi Umum (Praktikum)",kategori:"Praktikum",upbjj:"Surabaya",lokasiRak:"R3-B2",harga:80000,qty:12,safety:10,catatanHTML:"Butuh <u>pendingin</u>" },
+          { kode:"FISIP4001",judul:"Dasar-Dasar Sosiologi",kategori:"MK Pilihan",upbjj:"Makassar",lokasiRak:"R2-C1",harga:55000,qty:2,safety:8,catatanHTML:"Stok <i>menipis</i>" }
+        ],
+
+        filterUpbjj: '',
+        filterKategori: '',
+        filterWarning: false,
+        filterKosong: false,
+        sortBy: '',
+
+        showAdd: false,
+        showEdit: false,
+        form: { kode:'',judul:'',kategori:'',upbjj:'',qty:0,safety:0 }
+      },
+
+      computed: {
+        hasilFilter(){
+          let data = this.stok;
+
+          if(this.filterUpbjj)
+            data = data.filter(d => d.upbjj === this.filterUpbjj);
+
+          if(this.filterKategori)
+            data = data.filter(d => d.kategori === this.filterKategori);
+
+          if(this.filterWarning)
+            data = data.filter(d => d.qty < d.safety);
+
+          if(this.filterKosong)
+            data = data.filter(d => d.qty === 0);
+
+          if(this.sortBy)
+            data = [...data].sort((a,b)=> a[this.sortBy] > b[this.sortBy] ? 1 : -1);
+
+          return data;
+        }
+      },
+
+      methods: {
+        statusClass(s){ return s.qty===0?'kosong': s.qty < s.safety ? 'menipis':'aman'; },
+        statusText(s){ return s.qty===0?'Kosong': s.qty < s.safety ? 'Menipis':'Aman'; },
+
+        resetFilter(){
+          this.filterUpbjj='';
+          this.filterKategori='';
+          this.filterWarning=false;
+          this.filterKosong=false;
+          this.sortBy='';
+        },
+
+        editData(s){
+          this.showEdit=true;
+          this.form = {...s};
+        },
+
+        tutup(){ this.showAdd=false; this.showEdit=false; },
+
+        simpan(){
+          if(this.showEdit){
+            const idx = this.stok.findIndex(i=>i.kode===this.form.kode);
+            this.stok.splice(idx,1,this.form);
+          }else{
+            this.stok.push({...this.form});
+          }
+          this.tutup();
+        }
+      }
+    });
+  </script>
+</body>
+</html>

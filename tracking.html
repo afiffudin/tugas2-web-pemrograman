@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    
+  <meta charset="UTF-8">
+  <title>Tracking Delivery Order</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<style>
+    body{font-family:Arial, sans-serif;background:#f4f7fa;margin:0;padding:20px;}
+    h1{font-size:24px;margin-bottom:20px;}
+    .card{background:#fff;padding:20px;border-radius:12px;box-shadow:0 4px 10px rgba(0,0,0,0.08);margin-bottom:20px;}
+    select, input{padding:8px 12px;border-radius:8px;border:1px solid #ccc;width:100%;margin-bottom:12px;}
+    button{padding:10px 16px;border:none;background:#2b67f6;color:#fff;border-radius:8px;cursor:pointer;margin-top:8px;}
+    .timeline{border-left:3px solid #2b67f6;margin-left:20px;padding-left:20px;}
+    .item{margin-bottom:15px;}
+    .item span{display:block;font-weight:bold;color:#2b67f6;}
+    .table{width:100%;border-collapse:collapse;margin-top:20px;}
+    th,td{padding:12px;border-bottom:1px solid #eee;text-align:left;}
+    th{background:#f0f3f7;}
+    .modal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);display:flex;justify-content:center;align-items:center;}
+    .modal-content{background:#fff;padding:20px;border-radius:12px;width:400px;}
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/vue@2"></script>
+</head>
+<body>
+    <body>
+  <!-- 🔙 TOMBOL BACK -->
+  <a href="index.html" 
+     style="display:inline-block; margin-bottom:15px; 
+            background:#555; color:white; padding:8px 14px; 
+            border-radius:8px; text-decoration:none;">
+    ← Kembali
+  </a>
+
+  <div id="app">
+
+<div id="app">
+  <h1>🚚 Tracking Delivery Order UT</h1>
+
+  <div class="card">
+    <button @click="showAdd=true">+ Tambah Delivery Order</button>
+  </div>
+
+  <div class="card">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Nomor DO</th>
+          <th>NIM</th>
+          <th>Nama</th>
+          <th>Ekspedisi</th>
+          <th>Paket</th>
+          <th>Tanggal Kirim</th>
+          <th>Total</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr v-for="(d,k) in tracking">
+          <td>{{k}}</td>
+          <td>{{d.nim}}</td>
+          <td>{{d.nama}}</td>
+          <td>{{d.ekspedisi}}</td>
+          <td>{{d.paket}}</td>
+          <td>{{d.tanggalKirim}}</td>
+          <td>{{d.total}}</td>
+          <td><button @click="lihat(k)">Lihat</button></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- DETAIL DO -->
+  <div class="card" v-if="selectedDO">
+    <h3>Detail Tracking: {{selectedKey}}</h3>
+    <p><strong>NIM:</strong> {{selectedDO.nim}}</p>
+    <p><strong>Nama:</strong> {{selectedDO.nama}}</p>
+    <p><strong>Ekspedisi:</strong> {{selectedDO.ekspedisi}}</p>
+    <p><strong>Paket:</strong> {{selectedDO.paket}}</p>
+    <p><strong>Tanggal Kirim:</strong> {{selectedDO.tanggalKirim}}</p>
+
+    <div class="timeline">
+      <div v-for="p in selectedDO.perjalanan" class="item">
+        <span>{{p.waktu}}</span>
+        {{p.keterangan}}
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL TAMBAH -->
+  <div class="modal" v-if="showAdd">
+    <div class="modal-content">
+      <h3>Tambah Delivery Order</h3>
+
+      <label>NIM</label>
+      <input v-model="form.nim">
+
+      <label>Nama</label>
+      <input v-model="form.nama">
+
+      <label>Ekspedisi</label>
+      <select v-model="form.ekspedisi">
+        <option v-for="e in pengirimanList" :value="e.kode">{{e.nama}}</option>
+      </select>
+
+      <label>Paket</label>
+      <select v-model="form.paket">
+        <option value="">Pilih Paket</option>
+        <option v-for="p in paket" :value="p.kode">{{p.kode}} - {{p.nama}}</option>
+      </select>
+
+      <div v-if="selectedPaket">
+        <h4>Isi Paket:</h4>
+        <ul>
+          <li v-for="i in selectedPaket.isi">{{i}}</li>
+        </ul>
+        <p><strong>Harga:</strong> {{selectedPaket.harga}}</p>
+      </div>
+
+      <label>Tanggal Kirim</label>
+      <input type="date" v-model="form.tanggalKirim">
+
+      <button @click="simpan">Simpan</button>
+      <button style="background:#999" @click="tutup">Batal</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+new Vue({
+  el:'#app',
+  data:{
+    pengirimanList:[{kode:"REG",nama:"Reguler (3-5 hari)"},{kode:"EXP",nama:"Ekspres (1-2 hari)"}],
+    paket:[
+      {kode:"PAKET-UT-001",nama:"PAKET IPS Dasar",isi:["EKMA4116","EKMA4115"],harga:120000},
+      {kode:"PAKET-UT-002",nama:"PAKET IPA Dasar",isi:["BIOL4201","FISIP4001"],harga:140000}
+    ],
+
+    tracking:{"DO2025-0001":{nim:"123456789",nama:"Rina Wulandari",status:"Dalam Perjalanan",ekspedisi:"REG",tanggalKirim:"2025-08-25",paket:"PAKET-UT-001",total:120000,perjalanan:[{waktu:"2025-08-25 10:12",keterangan:"Penerimaan Loket"},{waktu:"2025-08-25 14:07",keterangan:"Hub JAKSEL"}]}},
+
+    selectedDO:null,
+    selectedKey:null,
+
+    showAdd:false,
+    form:{nim:'',nama:'',ekspedisi:'',paket:'',tanggalKirim:''}
+  },
+
+  computed:{
+    selectedPaket(){ return this.paket.find(p=>p.kode===this.form.paket); }
+  },
+
+  methods:{
+    lihat(key){ this.selectedKey=key; this.selectedDO=this.tracking[key]; },
+
+    tutup(){ this.showAdd=false; this.form={nim:'',nama:'',ekspedisi:'',paket:'',tanggalKirim:''}; },
+
+    simpan(){
+      const tahun = new Date().getFullYear();
+      const next = Object.keys(this.tracking).length + 1;
+      const nomor = `DO${tahun}-${String(next).padStart(4,'0')}`;
+
+      this.tracking[nomor] = {
+        nim:this.form.nim,
+        nama:this.form.nama,
+        ekspedisi:this.form.ekspedisi,
+        paket:this.form.paket,
+        tanggalKirim:this.form.tanggalKirim,
+        total:this.selectedPaket ? this.selectedPaket.harga : 0,
+        perjalanan:[]
+      };
+
+      this.tutup();
+    }
+  }
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,15 @@
+body { font-family: Arial, sans-serif; margin: 16px; }
+table { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
+th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+th { background: #f3f3f3; }
+.status-aman { color: green; font-weight: bold; }
+.status-menipis { color: orange; font-weight: bold; }
+.status-kosong { color: red; font-weight: bold; }
+.controls { margin-bottom: 12px; }
+.form-small { border: 1px solid #ddd; padding: 8px; margin-bottom: 12px; display:inline-block; vertical-align: top; }
+.badge { display:inline-block; padding:4px 8px; border-radius:4px; background:#eee; margin-right:6px; }
+.btn { padding:6px 10px; border: none; border-radius:4px; cursor:pointer; }
+.btn-primary { background:#1976d2; color:white; }
+.btn-danger { background:#d32f2f; color:white; }
+.btn-small { font-size:0.9rem; padding:4px 8px; }
+.input-small { padding:6px; }
